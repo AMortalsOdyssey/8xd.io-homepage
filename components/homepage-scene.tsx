@@ -1,22 +1,32 @@
+import type { ReactNode } from "react";
 import { WebGLStage } from "@/components/webgl-stage";
 
 const socialLinks = [
   {
+    icon: <AmoIcon />,
+    href: "https://amo.8xd.io",
+    label: "AMO",
+  },
+  {
+    icon: <GitHubIcon />,
     href: "https://github.com/AMortalsOdyssey",
     label: "GitHub",
-    value: "AMortalsOdyssey",
   },
   {
-    href: "https://x.com",
+    icon: <XIcon />,
+    href: "https://x.com/bobojiang2016",
     label: "X",
-    value: "signals / experiments",
   },
   {
+    icon: <MailIcon />,
     href: "mailto:founder@8xd.io",
     label: "Email",
-    value: "founder@8xd.io",
   },
-];
+] satisfies Array<{
+  icon: ReactNode;
+  href: string;
+  label: string;
+}>;
 
 export function HomepageScene() {
   return (
@@ -26,7 +36,7 @@ export function HomepageScene() {
       <div className="homepage-overlay">
         <header className="site-nav">
           <a className="site-nav__brand" href="#top">
-            XD
+            8XD
           </a>
           <nav className="site-nav__links" aria-label="Primary">
             <a href="https://amo.8xd.io">AMO</a>
@@ -37,46 +47,31 @@ export function HomepageScene() {
 
         <section className="hero-copy" id="top">
           <p className="hero-copy__eyebrow">8XD / sci-fi personal base</p>
-          <h1>
-            A more cinematic 8XD surface, rebuilt around real-time motion
-            instead of static layout tricks.
-          </h1>
           <p className="hero-copy__body">
             The center belongs to the system mark. Personal signal, social
             presence, and AMO stay docked at the edge.
           </p>
         </section>
 
-        <aside className="hud-panel hud-panel--left">
-          <p className="hud-panel__label">stack class</p>
-          <p className="hud-panel__value">three.js / shader-driven / cursor-reactive</p>
-          <p className="hud-panel__label">motion note</p>
-          <p className="hud-panel__value">flowing chroma from X to D with a centered 8XD core</p>
-        </aside>
+        <h1 className="center-wordmark">
+          8xd.io
+        </h1>
 
-        <aside className="hud-panel hud-panel--right" id="social">
-          <p className="hud-panel__label">flagship world</p>
-          <h2 className="hud-panel__title">AMO</h2>
-          <p className="hud-panel__value">
-            AI-native story worlds with character chat, storyplay, graph
-            exploration, and worldline memory.
-          </p>
-
-          <div className="hud-links">
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                className="hud-link"
-                href={link.href}
-                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                rel={link.href.startsWith("mailto:") ? undefined : "noreferrer"}
-              >
-                <span>{link.label}</span>
-                <span>{link.value}</span>
-              </a>
-            ))}
-          </div>
-        </aside>
+        <nav className="social-dock" id="social" aria-label="Social links">
+          {socialLinks.map((link) => (
+            <a
+              key={link.label}
+              className="social-dock__link"
+              href={link.href}
+              aria-label={link.label}
+              title={link.label}
+              target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+              rel={link.href.startsWith("mailto:") ? undefined : "noreferrer"}
+            >
+              {link.icon}
+            </a>
+          ))}
+        </nav>
 
         <footer className="site-footer">
           <span>8XD / personal system / AMO</span>
@@ -84,5 +79,54 @@ export function HomepageScene() {
         </footer>
       </div>
     </main>
+  );
+}
+
+function AmoIcon() {
+  return <span className="social-dock__amo">AMO</span>;
+}
+
+function GitHubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.7 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18.92-.26 1.9-.38 2.88-.39.98 0 1.96.13 2.88.39 2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.43-2.69 5.39-5.26 5.68.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+      />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M18.9 2h3.35l-7.32 8.36L23.55 22h-6.75l-5.29-6.92L5.45 22H2.1l7.83-8.95L1.66 2h6.92l4.78 6.32L18.9 2Zm-1.18 17.95h1.86L7.56 3.94H5.57l12.15 16.01Z"
+      />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+        d="M4.75 6.75h14.5v10.5H4.75z"
+      />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+        d="m5.25 7.25 6.75 5.4 6.75-5.4"
+      />
+    </svg>
   );
 }

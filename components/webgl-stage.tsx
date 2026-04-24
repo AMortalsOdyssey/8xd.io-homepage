@@ -58,109 +58,6 @@ const backgroundFragmentShader = `
   }
 `;
 
-const textVertexShader = `
-  uniform float uTime;
-  uniform vec2 uPointer;
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv;
-    vec3 transformed = position;
-
-    float wave = sin((position.y * 0.65) + uTime * 1.1) * 0.08;
-    float twist = (uPointer.x - 0.5) * 0.55;
-    transformed.z += wave;
-    transformed.x += (uPointer.x - 0.5) * 0.42;
-    transformed.y += (uPointer.y - 0.5) * -0.18;
-
-    mat3 rotationY = mat3(
-      cos(twist), 0.0, sin(twist),
-      0.0, 1.0, 0.0,
-      -sin(twist), 0.0, cos(twist)
-    );
-
-    transformed = rotationY * transformed;
-
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
-  }
-`;
-
-const textFragmentShader = `
-  uniform sampler2D uTexture;
-  uniform float uTime;
-  uniform vec2 uPointer;
-  uniform vec3 uTintA;
-  uniform vec3 uTintB;
-  uniform float uOpacity;
-  varying vec2 vUv;
-
-  float sampleAlpha(vec2 uv) {
-    return texture2D(uTexture, uv).a;
-  }
-
-  void main() {
-    vec2 centered = vUv - 0.5;
-    vec2 drift = vec2(
-      sin(vUv.y * 8.0 + uTime * 1.15) * 0.012,
-      cos(vUv.x * 7.0 - uTime * 0.9) * 0.01
-    );
-
-    drift += vec2((uPointer.x - 0.5) * 0.016, (uPointer.y - 0.5) * 0.01);
-
-    float r = sampleAlpha(vUv + drift + vec2(-0.008, 0.0));
-    float g = sampleAlpha(vUv + drift);
-    float b = sampleAlpha(vUv + drift + vec2(0.008, 0.0));
-    float alpha = max(max(r, g), b);
-
-    float sweep = smoothstep(0.08, 0.92, fract(vUv.x * 1.12 - uTime * 0.08));
-    float rim = smoothstep(0.46, 0.08, abs(centered.x) + abs(centered.y) * 0.68);
-    float sparkle = 0.55 + 0.45 * sin(uTime * 1.6 + vUv.y * 16.0);
-
-    vec3 chroma = vec3(r, g, b);
-    vec3 glass = mix(uTintA, uTintB, vUv.x);
-    vec3 pulse = mix(vec3(0.78, 0.92, 1.0), vec3(1.0, 0.76, 0.92), sweep);
-    vec3 color = glass * 0.52 + pulse * 0.56 * sparkle + chroma * 0.44;
-    color += vec3(0.9, 0.98, 1.0) * rim * 0.18;
-
-    gl_FragColor = vec4(color, alpha * uOpacity);
-  }
-`;
-
-function createTextTexture(options: {
-  text: string;
-  width: number;
-  height: number;
-  color: string;
-  fontSize: number;
-  fontWeight?: number;
-  family?: string;
-  opacity?: number;
-}) {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("Failed to create 2D canvas context for text texture.");
-  }
-
-  canvas.width = options.width;
-  canvas.height = options.height;
-
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.globalAlpha = options.opacity ?? 1;
-  context.fillStyle = options.color;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.font = `${options.fontWeight ?? 700} ${options.fontSize}px ${options.family ?? "Arial"}`;
-  context.fillText(options.text, canvas.width / 2, canvas.height / 2);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-
-  return texture;
-}
-
 export function WebGLStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -210,93 +107,6 @@ export function WebGLStage() {
     backgroundPlane.position.set(0, 0, -16);
     scene.add(backgroundPlane);
 
-    const ghostTexture = createTextTexture({
-      text: "8XD",
-      width: 2048,
-      height: 1024,
-      color: "#ffffff",
-      fontSize: 720,
-      opacity: 0.23,
-      family: "Arial",
-    });
-
-    const ghostMaterial = new THREE.MeshBasicMaterial({
-      map: ghostTexture,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const ghostPlane = new THREE.Mesh(new THREE.PlaneGeometry(11, 5.5), ghostMaterial);
-    ghostPlane.position.set(0, 0.15, -8.5);
-    sceneRoot.add(ghostPlane);
-
-    const ghostPlaneSecondary = new THREE.Mesh(
-      new THREE.PlaneGeometry(10.4, 5.2),
-      ghostMaterial.clone()
-    );
-    const ghostSecondaryMaterial = ghostPlaneSecondary.material as THREE.MeshBasicMaterial;
-    ghostSecondaryMaterial.opacity = 0.08;
-    ghostPlaneSecondary.position.set(0, -0.1, -11);
-    ghostPlaneSecondary.scale.set(1.18, 1.18, 1);
-    sceneRoot.add(ghostPlaneSecondary);
-
-    const wordmarkTexture = createTextTexture({
-      text: "XD",
-      width: 2048,
-      height: 1024,
-      color: "#ffffff",
-      fontSize: 860,
-      family: "Arial",
-    });
-
-    const glowTexture = createTextTexture({
-      text: "XD",
-      width: 2048,
-      height: 1024,
-      color: "#ffffff",
-      fontSize: 860,
-      family: "Arial",
-      opacity: 0.92,
-    });
-
-    const wordmarkMaterial = new THREE.ShaderMaterial({
-      uniforms: {
-        uPointer: { value: pointer },
-        uTime: { value: 0 },
-        uTexture: { value: wordmarkTexture },
-        uTintA: { value: new THREE.Color("#dff4ff") },
-        uTintB: { value: new THREE.Color("#79c9ff") },
-        uOpacity: { value: 0.88 },
-      },
-      vertexShader: textVertexShader,
-      fragmentShader: textFragmentShader,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.NormalBlending,
-    });
-
-    const wordmarkPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(10.8, 4.8, 24, 12),
-      wordmarkMaterial
-    );
-    wordmarkPlane.position.set(0, 0.12, -0.5);
-    sceneRoot.add(wordmarkPlane);
-
-    const glowMaterial = new THREE.MeshBasicMaterial({
-      map: glowTexture,
-      transparent: true,
-      opacity: 0.18,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      color: new THREE.Color("#7ed8ff"),
-    });
-
-    const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 5.1), glowMaterial);
-    glowPlane.position.set(0, 0.12, -1.2);
-    sceneRoot.add(glowPlane);
-
     const crystalGroup = new THREE.Group();
     crystalGroup.position.set(0.1, 0.15, 2.1);
     sceneRoot.add(crystalGroup);
@@ -335,36 +145,6 @@ export function WebGLStage() {
     crystalEdges.scale.copy(crystal.scale);
     crystalEdges.rotation.copy(crystal.rotation);
     crystalGroup.add(crystalEdges);
-
-    const coreTexture = createTextTexture({
-      text: "8XD",
-      width: 1536,
-      height: 512,
-      color: "#ffffff",
-      fontSize: 280,
-      family: "Arial",
-      opacity: 0.98,
-    });
-
-    const coreMaterial = new THREE.ShaderMaterial({
-      uniforms: {
-        uPointer: { value: pointer },
-        uTime: { value: 0 },
-        uTexture: { value: coreTexture },
-        uTintA: { value: new THREE.Color("#f4fbff") },
-        uTintB: { value: new THREE.Color("#ff7acf") },
-        uOpacity: { value: 0.94 },
-      },
-      vertexShader: textVertexShader,
-      fragmentShader: textFragmentShader,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const corePlane = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.44, 12, 8), coreMaterial);
-    corePlane.position.set(0, -0.12, 1.1);
-    crystalGroup.add(corePlane);
 
     const topLight = new THREE.PointLight("#dff5ff", 8, 40, 2);
     topLight.position.set(0, 3.4, 9);
@@ -419,28 +199,13 @@ export function WebGLStage() {
       pointer.lerp(targetPointer, 0.08);
 
       backgroundMaterial.uniforms.uTime.value = time;
-      wordmarkMaterial.uniforms.uTime.value = time;
-      coreMaterial.uniforms.uTime.value = time;
 
       scene.rotation.y = (pointer.x - 0.5) * 0.12;
       scene.rotation.x = (pointer.y - 0.5) * -0.06;
 
-      ghostPlane.position.x = (pointer.x - 0.5) * 0.95;
-      ghostPlane.position.y = (0.5 - pointer.y) * 0.32;
-      ghostPlaneSecondary.position.x = (pointer.x - 0.5) * -0.42;
-      ghostPlaneSecondary.position.y = (pointer.y - 0.5) * 0.18;
-      ghostPlaneSecondary.rotation.z = Math.sin(time * 0.12) * 0.03;
-
-      wordmarkPlane.rotation.y = (pointer.x - 0.5) * 0.22;
-      wordmarkPlane.rotation.x = (pointer.y - 0.5) * -0.08;
-      glowPlane.rotation.copy(wordmarkPlane.rotation);
-      glowPlane.scale.setScalar(1 + Math.sin(time * 1.5) * 0.012);
-
       crystalGroup.rotation.y += 0.0036;
       crystalGroup.rotation.x = (pointer.y - 0.5) * -0.35;
       crystalGroup.rotation.z = 0.08 + (pointer.x - 0.5) * 0.18;
-      corePlane.position.x = (pointer.x - 0.5) * 0.34;
-      corePlane.position.y = -0.12 + (pointer.y - 0.5) * -0.2;
 
       renderer.render(scene, camera);
       frameId = window.requestAnimationFrame(render);
@@ -464,24 +229,10 @@ export function WebGLStage() {
 
       backgroundPlane.geometry.dispose();
       backgroundMaterial.dispose();
-      ghostPlane.geometry.dispose();
-      ghostMaterial.dispose();
-      ghostPlaneSecondary.geometry.dispose();
-      ghostSecondaryMaterial.dispose();
-      wordmarkPlane.geometry.dispose();
-      wordmarkMaterial.dispose();
-      glowPlane.geometry.dispose();
-      glowMaterial.dispose();
-      corePlane.geometry.dispose();
-      coreMaterial.dispose();
       crystal.geometry.dispose();
       (crystal.material as THREE.Material).dispose();
       crystalEdges.geometry.dispose();
       (crystalEdges.material as THREE.Material).dispose();
-      ghostTexture.dispose();
-      wordmarkTexture.dispose();
-      glowTexture.dispose();
-      coreTexture.dispose();
       renderer.dispose();
       mount.removeChild(renderer.domElement);
     };
