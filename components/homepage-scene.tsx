@@ -40,22 +40,83 @@ export function HomepageScene() {
           </a>
           <nav className="site-nav__links" aria-label="Primary">
             <a href="https://amo.8xd.io">AMO</a>
-            <a href="#social">Social</a>
+            <a href="#studio">Studio</a>
             <a href="mailto:founder@8xd.io">Contact</a>
           </nav>
         </header>
 
-        <section className="hero-copy" id="top">
-          <p className="hero-copy__eyebrow">8XD / sci-fi personal base</p>
-          <p className="hero-copy__body">
-            The center belongs to the system mark. Personal signal, social
-            presence, and AMO stay docked at the edge.
-          </p>
+        <section className="hero-section" id="top" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="hero-copy__eyebrow">8XD / AI-native story worlds</p>
+            <h1 className="center-wordmark" id="hero-title">
+              8XD
+            </h1>
+            <p className="hero-copy__body">
+              Building AI-native entertainment products where characters remember,
+              stories branch, and fictional worlds stay coherent under user choice.
+            </p>
+            <div className="hero-actions" aria-label="Primary actions">
+              <a className="hero-actions__primary" href="https://amo.8xd.io">
+                Explore AMO
+              </a>
+              <a className="hero-actions__secondary" href="mailto:founder@8xd.io">
+                founder@8xd.io
+              </a>
+            </div>
+          </div>
+
+          <aside className="product-signal" aria-label="AMO product summary">
+            <p className="product-signal__label">First product</p>
+            <h2>AMO</h2>
+            <p>
+              An AI-native roleplay and storyplay product built around
+              chapter-aware memory, role consistency, and branching worldlines.
+            </p>
+            <dl className="product-metrics">
+              <div>
+                <dt>Stack</dt>
+                <dd>GCP / GKE / Vertex AI</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>Live at amo.8xd.io</dd>
+              </div>
+            </dl>
+          </aside>
         </section>
 
-        <h1 className="center-wordmark">
-          8xd.io
-        </h1>
+        <section className="studio-section" id="studio" aria-labelledby="studio-title">
+          <p className="studio-section__eyebrow">Studio thesis</p>
+          <h2 id="studio-title">
+            Products for persistent characters, living lore, and playable fiction.
+          </h2>
+          <div className="studio-grid">
+            <article>
+              <span>01</span>
+              <h3>Character memory</h3>
+              <p>
+                Keep behavior grounded in source material, relationship state, and
+                the user&apos;s current worldline.
+              </p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>Storyplay systems</h3>
+              <p>
+                Turn linear fiction into interactive branches without losing the
+                internal logic of the world.
+              </p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Cloud-native AI</h3>
+              <p>
+                Run production story infrastructure on Google Cloud with a clear
+                path toward durable, scalable user experiences.
+              </p>
+            </article>
+          </div>
+        </section>
 
         <nav className="social-dock" id="social" aria-label="Social links">
           {socialLinks.map((link) => (
@@ -74,7 +135,7 @@ export function HomepageScene() {
         </nav>
 
         <footer className="site-footer">
-          <span>8XD / personal system / AMO</span>
+          <span>8XD / AI-native entertainment / AMO</span>
           <a href="mailto:founder@8xd.io">founder@8xd.io</a>
         </footer>
       </div>
